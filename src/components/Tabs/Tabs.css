@@ -1,0 +1,119 @@
+/* Underline tabs with a marker that slides to the selected one. Every `--nq-tabs-*` property is
+   optional: set it on :root, or on any wrapper, to change the look. */
+
+.nq-tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  list-style: none;
+  background: var(--nq-tabs-bg, var(--nq-light));
+  border: 1px solid var(--nq-tabs-border, var(--nq-border-color));
+  border-radius: var(--nq-tabs-radius, 8px);
+}
+
+.nq-tabs-item {
+  display: flex;
+  flex: none;
+}
+
+.nq-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: var(--nq-tabs-height, 40px);
+  padding: 0 12px;
+  /* The transparent borders inset the hover tint from the row's edges and the marker. */
+  border: solid transparent;
+  border-width: 6px 0;
+  border-radius: 6px / 12px;
+  background: transparent padding-box;
+  color: color-mix(in srgb, var(--nq-tabs-ink, var(--nq-heading)) 68%, var(--nq-tabs-bg, var(--nq-light)));
+  font-family: var(--nq-tabs-font, Geist, system-ui, sans-serif);
+  font-size: var(--nq-tabs-font-size, 13px);
+  font-weight: 400;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nq-tab:hover {
+  color: var(--nq-tabs-ink, var(--nq-heading));
+  background-color: color-mix(in srgb, var(--nq-tabs-accent, var(--nq-primary)) 8%, transparent);
+}
+
+.nq-tab-active,
+.nq-tab-active:hover {
+  color: color-mix(in srgb, var(--nq-tabs-accent, var(--nq-primary)) 85%, #000);
+  font-weight: 600;
+}
+
+/* Reserves the width of the selected (bolder) label, so neighbouring tabs don't shift. */
+.nq-tab[data-label] {
+  display: inline-grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: 0;
+}
+
+.nq-tab[data-label]::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+.nq-tab:focus-visible {
+  outline: 2px solid var(--nq-tabs-accent, var(--nq-primary));
+  outline-offset: -3px;
+}
+
+.nq-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background-color: transparent;
+}
+
+/* The marker */
+.nq-tabs::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--nq-tab-width, 0px);
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--nq-tabs-accent, var(--nq-primary));
+  transform: translateX(var(--nq-tab-x, 0px));
+}
+
+.nq-tabs.nq-tabs-ready::after {
+  transition:
+    transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@media (max-width: 575px) {
+  .nq-tab {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-tab,
+  .nq-tabs.nq-tabs-ready::after {
+    transition: none;
+  }
+}

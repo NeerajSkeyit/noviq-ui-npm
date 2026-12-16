@@ -75,6 +75,18 @@ depended on `noviq-ui`.
   >
 ```
 
+## What changed in 4.9.0
+
+All additive: nothing that worked changes.
+
+- **New `<Sidebar />`** — a slide-in navigation drawer with expandable groups.
+- **New `<Tabs />`** — underline tabs with a sliding marker, as buttons or links.
+- **New text key, `sidebarLabel`** (default `"Main navigation"`). A dictionary you typed as
+  `Record<TextKey, TextValue>` will ask for it, as intended.
+
+Both work unstyled and can be re-themed through `--nq-sidebar-*` and `--nq-tabs-*` properties; their
+default typeface, Geist, is for your app to load. See "Sidebar and Tabs".
+
 ## What changed in 4.8.1
 
 All additive: with nothing configured, a `status` column looks exactly as it did.
@@ -1031,6 +1043,70 @@ const pseudo = Object.fromEntries(
 Month and weekday names, number and currency formats follow `formats.locale` (see "Regional
 settings"); `text` is for the words around them.
 
+## Sidebar and Tabs
+
+Both work with no styling of your own, and neither depends on a router.
+
+```tsx
+import { Sidebar, Tabs } from "noviq-ui";
+import { Link } from "react-router-dom";
+
+<Sidebar
+  isOpen={isOpen}
+  onClose={() => setOpen(false)}
+  activeId="exits" // the current page: an item or a child
+  logo={<img src={logo} alt="Acme" height={40} />}
+  items={[
+    { id: "home", label: "Home", icon: <House />, href: "/home" },
+    {
+      id: "org",
+      label: "Org",
+      icon: <Building />,
+      children: [
+        { id: "employees", label: "Employees", href: "/org/employees" },
+        { id: "exits", label: "Exits", href: "/org/exits" },
+      ],
+    },
+  ]}
+  renderLink={({ href, ...props }) => <Link to={href} {...props} />}
+/>;
+
+<Tabs
+  ariaLabel="Requests"
+  value={tab}
+  onChange={setTab}
+  items={[
+    { id: "general", label: "General" },
+    { id: "leave", label: "Leave" },
+  ]}
+/>;
+```
+
+- Icons are any node you pass. An entry with `href` is a link; without one it is a button that calls
+  `onClick`.
+- A sidebar item with two or more `children` expands; with exactly one it goes straight to it.
+  Choosing a destination, `Escape` and the backdrop all call `onClose`.
+- A tab row with any `href` renders as navigation (`aria-current`); otherwise it is a `tablist` with
+  arrow-key support. Wide rows scroll sideways.
+- The default typeface is **Geist**. The library doesn't download fonts, so load it in your app
+  (for example from Google Fonts, weights 400 and 600) or set the font property below.
+
+To change the look, set any of these (all optional):
+
+| Property | Default |
+| --- | --- |
+| `--nq-sidebar-accent` / `--nq-tabs-accent` | `--nq-primary` |
+| `--nq-sidebar-bg` / `--nq-tabs-bg` | `--nq-light` |
+| `--nq-sidebar-ink` / `--nq-tabs-ink` | `--nq-heading` |
+| `--nq-sidebar-font` / `--nq-tabs-font` | `Geist, system-ui, sans-serif` |
+| `--nq-sidebar-width` | `240px` |
+| `--nq-tabs-height` / `--nq-tabs-font-size` | `40px` / `13px` |
+| `--nq-tabs-border` / `--nq-tabs-radius` | `--nq-border-color` / `8px` |
+
+Set sidebar properties on `:root` or on the class you pass as `className` (the drawer is portaled to
+`<body>`); tab properties work on `:root` or any wrapper. Every part also has an `nq-…` class you can
+target.
+
 ## Currently available components
 
 - `<Input />` — type-switching input field. Supported `type`s: `text`, `email`, `password`,
@@ -1053,6 +1129,8 @@ settings"); `text` is for the words around them.
 - `<FullPageSection />` — full-page form layout: back arrow + title, card, sticky footer (see above)
 - `<Form />` — config-driven form renderer (`inputList` + a Formik instance, or any object with
   the `FormController` shape)
+- `<Tabs />` — underline tabs with a sliding marker; buttons or links (see "Sidebar and Tabs")
+- `<Sidebar />` — slide-in navigation with expandable groups (see "Sidebar and Tabs")
 - `<Badge />` — small status/label pill (variants: `default`, `secondary`, `destructive`, `outline`)
 - `<DropdownMenu />` / `<DropdownMenuItem />` — portal-positioned dropdown menu
 - `<Table />` — sortable, searchable, paginated data table with column management (show/hide/

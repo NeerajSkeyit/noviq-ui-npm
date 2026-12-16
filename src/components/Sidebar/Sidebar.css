@@ -1,0 +1,263 @@
+/* The navigation drawer. `--nq-sidebar-width`, `-bg`, `-ink`, `-accent` and `-font` are optional:
+   set them on :root (the drawer is portaled to <body>) or on the class you pass as `className`. */
+
+.nq-sidebar {
+  --nq-sidebar-surface: var(--nq-sidebar-bg, var(--nq-light));
+  --nq-sidebar-text: var(--nq-sidebar-ink, var(--nq-heading));
+  --nq-sidebar-mark: var(--nq-sidebar-accent, var(--nq-primary));
+  --nq-sidebar-quiet: color-mix(in srgb, var(--nq-sidebar-text) 55%, var(--nq-sidebar-surface));
+  --nq-sidebar-line: color-mix(in srgb, var(--nq-sidebar-text) 13%, var(--nq-sidebar-surface));
+  --nq-sidebar-hover: color-mix(in srgb, var(--nq-sidebar-mark) 7%, var(--nq-sidebar-surface));
+  --nq-sidebar-tint: color-mix(in srgb, var(--nq-sidebar-mark) 12%, var(--nq-sidebar-surface));
+  --nq-sidebar-strong: color-mix(in srgb, var(--nq-sidebar-mark) 85%, #000);
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--nq-sidebar-width, 240px);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--nq-sidebar-surface);
+  border-right: 1px solid var(--nq-sidebar-line);
+  color: var(--nq-sidebar-text);
+  font-family: var(--nq-sidebar-font, Geist, system-ui, sans-serif);
+  z-index: var(--nq-z-overlay);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.nq-sidebar.nq-sidebar-open {
+  transform: translateX(0);
+  visibility: visible;
+  box-shadow: var(--nq-shadow);
+  transition: transform 0.3s ease;
+}
+
+.nq-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--nq-overlay-bg);
+  z-index: var(--nq-z-overlay);
+  animation: nq-sidebar-fade 0.3s ease-out;
+}
+
+.nq-sidebar-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--nq-sidebar-line);
+}
+
+.nq-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nq-sidebar-line) transparent;
+}
+
+.nq-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 12px 16px;
+  list-style: none;
+}
+
+.nq-sidebar-item,
+.nq-sidebar-subitem {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nq-sidebar-item {
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.nq-sidebar-subitem {
+  min-height: 34px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+
+.nq-sidebar-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nq-sidebar-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  color: var(--nq-sidebar-quiet);
+  transition: transform 0.2s ease, color 0.15s ease;
+}
+
+.nq-sidebar-chevron {
+  flex: none;
+  color: var(--nq-sidebar-quiet);
+  transition: transform 0.2s ease;
+}
+
+.nq-sidebar-item:hover,
+.nq-sidebar-subitem:hover {
+  background: var(--nq-sidebar-hover);
+}
+
+.nq-sidebar-item:hover .nq-sidebar-icon {
+  transform: scale(1.12);
+}
+
+.nq-sidebar-item:active .nq-sidebar-icon {
+  transform: scale(0.94);
+}
+
+/* The current page, when the item is a single destination */
+.nq-sidebar-item-current,
+.nq-sidebar-item-current:hover {
+  background: var(--nq-sidebar-strong);
+  color: #fff;
+  font-weight: 600;
+}
+
+.nq-sidebar-item-current .nq-sidebar-icon {
+  color: inherit;
+}
+
+/* A group that is open or holds the current page: tinted, so the page inside stands out instead */
+.nq-sidebar-item-open,
+.nq-sidebar-item-open:hover {
+  background: var(--nq-sidebar-tint);
+  color: var(--nq-sidebar-strong);
+  font-weight: 600;
+}
+
+.nq-sidebar-item[aria-expanded="true"] .nq-sidebar-chevron {
+  transform: rotate(180deg);
+}
+
+.nq-sidebar-item:focus-visible,
+.nq-sidebar-subitem:focus-visible {
+  outline: 2px solid var(--nq-sidebar-mark);
+  outline-offset: -2px;
+}
+
+/* Sub-pages branch off a line dropped from the parent's icon */
+.nq-sidebar-sublist {
+  margin: 4px 0 8px 21px;
+  padding: 0 0 0 9px;
+  border-left: 2px solid var(--nq-sidebar-line);
+  list-style: none;
+  animation: nq-sidebar-reveal 0.22s ease-out;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .nq-sidebar-sublist {
+    interpolate-size: allow-keywords;
+    overflow: hidden;
+    animation: nq-sidebar-unfold 0.22s ease-out;
+  }
+}
+
+.nq-sidebar-subitem-current,
+.nq-sidebar-subitem-current:hover {
+  position: relative;
+  background: var(--nq-sidebar-tint);
+  color: var(--nq-sidebar-strong);
+  font-weight: 600;
+}
+
+/* Lights up the stretch of the branch beside the current page */
+.nq-sidebar-subitem-current::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -11px;
+  width: 2px;
+  background: var(--nq-sidebar-mark);
+  animation: nq-sidebar-mark 0.25s ease-out;
+}
+
+.nq-sidebar-footer {
+  flex: none;
+  padding: 12px 20px;
+  border-top: 1px solid var(--nq-sidebar-line);
+  color: var(--nq-sidebar-quiet);
+  font-size: 13px;
+}
+
+@keyframes nq-sidebar-unfold {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes nq-sidebar-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes nq-sidebar-mark {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes nq-sidebar-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nq-sidebar,
+  .nq-sidebar.nq-sidebar-open,
+  .nq-sidebar-overlay,
+  .nq-sidebar-item,
+  .nq-sidebar-subitem,
+  .nq-sidebar-subitem-current::before,
+  .nq-sidebar-icon,
+  .nq-sidebar-chevron,
+  .nq-sidebar-sublist {
+    transition: none;
+    animation: none;
+  }
+}

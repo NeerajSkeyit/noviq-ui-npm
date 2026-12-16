@@ -609,6 +609,7 @@ export const DEFAULT_TEXT = {
   formBack: "Back",
   drawerTitle: "Drawer",
   drawerClose: "Close",
+  sidebarLabel: "Main navigation",
   inputTextPlaceholder: "Enter Text",
   inputTextAreaPlaceholder: "Text Area",
   inputEmailPlaceholder: "abc@email.com",

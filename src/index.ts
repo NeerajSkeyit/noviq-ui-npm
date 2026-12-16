@@ -69,6 +69,8 @@ export { default as Form } from "./components/Form/Form";
 export { default as Badge } from "./components/Badge/Badge";
 export { DropdownMenu, DropdownMenuItem } from "./components/Dropdown/Dropdown";
 export { default as Table } from "./components/Table/Table";
+export { default as Tabs } from "./components/Tabs/Tabs";
+export { default as Sidebar } from "./components/Sidebar/Sidebar";
 export { NoviqUIConfigProvider, useNoviqUIConfig } from "./config/NoviqUIConfigProvider";
 export { useDateTimeFormatters } from "./hooks/useDateTimeFormats";
 export {
@@ -107,6 +109,8 @@ export type { FormFooterProps, FormFooterButton } from "./components/FormFooter/
 export type { FullPageSectionProps } from "./components/FullPageSection/FullPageSection";
 export type { FormProps, FormFieldConfig, FormController } from "./components/Form/Form";
 export type { BadgeProps } from "./components/Badge/Badge";
+export type { TabsProps, TabItem } from "./components/Tabs/Tabs";
+export type { SidebarProps, SidebarItem, SidebarLink } from "./components/Sidebar/Sidebar";
 export type { DropdownMenuProps, DropdownMenuItemProps } from "./components/Dropdown/Dropdown";
 export type {
   TableProps,
